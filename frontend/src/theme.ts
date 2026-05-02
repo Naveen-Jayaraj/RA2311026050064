@@ -1,3 +1,5 @@
+"use client";
+
 import { createTheme } from '@mui/material/styles';
 import { alpha } from '@mui/material';
 
@@ -9,27 +11,27 @@ export const theme = createTheme({
       paper: '#121212',
     },
     primary: {
-      main: '#3B82F6', // Blue
+      main: '#3B82F6',
       light: '#60A5FA',
       dark: '#2563EB',
     },
     secondary: {
-      main: '#8B5CF6', // Purple
+      main: '#8B5CF6',
       light: '#A78BFA',
       dark: '#7C3AED',
     },
     success: {
-      main: '#10B981', // Emerald
+      main: '#10B981',
       light: '#34D399',
       dark: '#059669',
     },
     warning: {
-      main: '#F59E0B', // Amber
+      main: '#F59E0B',
       light: '#FBBF24',
       dark: '#D97706',
     },
     info: {
-      main: '#0EA5E9', // Sky
+      main: '#0EA5E9',
       light: '#38BDF8',
       dark: '#0284C7',
     },

@@ -1,12 +1,15 @@
+"use client";
+
 import { AppBar, Toolbar, Typography, Button, Box, Container } from '@mui/material';
-import { Link as RouterLink, useLocation } from 'react-router-dom';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import NotificationsIcon from '@mui/icons-material/Notifications';
 
 export default function Navbar() {
-  const location = useLocation();
+  const pathname = usePathname();
 
   const getButtonColor = (path: string) => {
-    return location.pathname === path ? 'primary' : 'inherit';
+    return pathname === path ? 'primary' : 'inherit';
   };
 
   return (
@@ -20,17 +23,17 @@ export default function Navbar() {
           <Box sx={{ display: 'flex', gap: 1 }}>
             <Button 
               color={getButtonColor('/')} 
-              component={RouterLink} 
-              to="/"
-              sx={{ fontWeight: location.pathname === '/' ? 700 : 500 }}
+              component={Link} 
+              href="/"
+              sx={{ fontWeight: pathname === '/' ? 700 : 500 }}
             >
               All
             </Button>
             <Button 
               color={getButtonColor('/priority')} 
-              component={RouterLink} 
-              to="/priority"
-              sx={{ fontWeight: location.pathname === '/priority' ? 700 : 500 }}
+              component={Link} 
+              href="/priority"
+              sx={{ fontWeight: pathname === '/priority' ? 700 : 500 }}
             >
               Priority
             </Button>

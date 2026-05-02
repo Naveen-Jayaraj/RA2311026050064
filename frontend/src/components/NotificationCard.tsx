@@ -1,3 +1,5 @@
+"use client";
+
 import { Card, CardContent, Typography, Box, Chip, alpha } from '@mui/material';
 import { NotificationData } from '../hooks/useNotifications';
 
