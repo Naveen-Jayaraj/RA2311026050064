@@ -22,6 +22,6 @@ export async function Log(
             }
         );
     } catch (err) {
-        console.error("Logging failed");
+        console.error("Logging failed", err);
     }
 }

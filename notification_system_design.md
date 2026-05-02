@@ -1,4 +1,4 @@
-# Notification System Design & Approach
+# Stage 1: Notification System Design & Approach
 
 Our campus notification system is built to provide students with real-time, relevant updates about Placements, Results, and Events. We have prioritized showing the most important information first, while keeping the application secure, observable, and easy to maintain.
 
@@ -26,3 +26,12 @@ Instead of leaving sensitive API keys and Bearer tokens scattered or hardcoded t
 To ensure the application is highly observable and easy to debug, we implemented a custom, reusable `Log` function.
 - It tracks the entire lifecycle of the application, including when the server starts up, every incoming HTTP request, and whenever data is successfully fetched or fails.
 - Logs are categorized strictly by `stack` (backend), `level` (info/error), and `package` (config, middleware, utils) to keep tracking structured and easy to search.
+
+## 5. Efficiently Maintaining Top 'N' Notifications (Streaming Data)
+As new notifications continuously come in, re-sorting the entire list of notifications (`O(K log K)` time) every time a new one arrives is extremely inefficient. 
+
+To maintain the top `N` notifications efficiently, the optimal approach is to use a **Min-Heap (Priority Queue)** data structure of size `N`:
+1. **Initialize**: Insert the first `N` notifications into a Min-Heap. The heap is ordered by priority and timestamp, so the *least* important notification of the top `N` sits at the root (the "minimum").
+2. **Process Incoming**: When a new notification arrives, compare it to the root of the Min-Heap.
+3. **Update**: If the new notification is more important or newer than the root, we remove the root and insert the new notification. If it's less important, we simply discard it.
+4. **Performance**: Since the heap size is capped at `N` (e.g., 10), inserting a new element takes `O(log N)` time. For `N=10`, `log(10)` is essentially a constant `O(1)` time complexity. This makes processing continuous incoming streams incredibly fast and memory-efficient compared to storing and sorting everything.
