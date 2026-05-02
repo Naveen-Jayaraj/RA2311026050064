@@ -1,61 +1,58 @@
-# Stage 1: Notification System Design & Approach
+# System Design and Implementation Approach
 
-Our campus notification system is built to provide students with real-time, relevant updates about Placements, Results, and Events. We have prioritized showing the most important information first, while keeping the application secure, observable, and easy to maintain.
+This document outlines the design decisions and technical steps we took to build the campus notification system. The project was split into two main phases: building the backend architecture and developing the frontend interface.
 
-Here is a simple breakdown of the approach taken:
+## Stage 1: Backend Architecture
 
-## 1. Priority Inbox (Sorting Logic)
-Not all notifications are equally important. We built a priority system to ensure critical updates are seen first:
-- **Placement** notifications are the highest priority (Priority Level 3).
-- **Result** notifications are medium priority (Priority Level 2).
-- **Event** notifications are standard priority (Priority Level 1).
+We needed to build a system that provides students with real-time updates about placements, results, and events. The priority was to make sure the most important information surfaces first, while keeping the application secure and easy to maintain.
 
-When notifications are fetched, they are automatically sorted based on this priority. If two notifications have the same priority, the newest one (based on the timestamp) is shown first.
+Here is how we approached the backend:
 
-## 2. Dynamic Notification Limits
-Users or frontend interfaces might want to see a different number of top notifications. Instead of hardcoding a limit of 10, the API endpoint is dynamic.
-- The endpoint `/notifications?n=15` fetches the top 15 notifications.
-- If no number is provided, it safely defaults to showing the top 10.
+### 1. Priority Sorting
+Not all notifications have the same urgency. We set up a priority system so critical updates are prioritized:
+- Placement updates get the highest priority.
+- Result updates get medium priority.
+- Standard event announcements get the lowest priority.
 
-## 3. Secure Token Management
-Instead of leaving sensitive API keys and Bearer tokens scattered or hardcoded throughout the code, we use a `.env` file. This means:
-- The token is stored securely in one central place.
-- Updating the token when it expires is as simple as changing one line in the `.env` file, and both the notification service and the logger will automatically use the new token.
+When we fetch notifications, they are sorted based on these rules. If two notifications share the same priority, the newer one is shown first.
 
-## 4. Comprehensive Logging Middleware
-To ensure the application is highly observable and easy to debug, we implemented a custom, reusable `Log` function.
-- It tracks the entire lifecycle of the application, including when the server starts up, every incoming HTTP request, and whenever data is successfully fetched or fails.
-- Logs are categorized strictly by `stack` (backend), `level` (info/error), and `package` (config, middleware, utils) to keep tracking structured and easy to search.
+### 2. Dynamic Limits
+Instead of hardcoding the number of notifications sent to the frontend, we made the API endpoint flexible. The client can request `/notifications?n=15` to get the top 15 items. If they do not specify a number, the API safely defaults to returning the top 10.
 
-## 5. Efficiently Maintaining Top 'N' Notifications (Streaming Data)
-As new notifications continuously come in, re-sorting the entire list of notifications (`O(K log K)` time) every time a new one arrives is extremely inefficient. 
+### 3. Environment Variables
+We kept API keys and tokens out of the source code. Instead, we use a central `.env` file. This means if a token expires, we only have to update it in one place, and both the notification service and logging middleware will pick up the change immediately.
 
-To maintain the top `N` notifications efficiently, the optimal approach is to use a **Min-Heap (Priority Queue)** data structure of size `N`:
-1. **Initialize**: Insert the first `N` notifications into a Min-Heap. The heap is ordered by priority and timestamp, so the *least* important notification of the top `N` sits at the root (the "minimum").
-2. **Process Incoming**: When a new notification arrives, compare it to the root of the Min-Heap.
-3. **Update**: If the new notification is more important or newer than the root, we remove the root and insert the new notification. If it's less important, we simply discard it.
-4. **Performance**: Since the heap size is capped at `N` (e.g., 10), inserting a new element takes `O(log N)` time. For `N=10`, `log(10)` is essentially a constant `O(1)` time complexity. This makes processing continuous incoming streams incredibly fast and memory-efficient compared to storing and sorting everything.
+### 4. Structured Logging
+To make debugging easier, we built a custom logging function. It tracks when the server starts, incoming requests, and whether data fetches succeed or fail. The logs are categorized by level and package, which makes it much easier to search through them if something goes wrong.
+
+### 5. Efficient Data Processing
+As notifications come in, resorting the entire list every time is inefficient. To fix this, we used a Min-Heap (Priority Queue) to maintain the top N notifications. 
+
+We insert the first N notifications into the heap. The least important of those sits at the root. When a new notification arrives, we just compare it to the root. If it is more important or newer, we drop the root and add the new one. This keeps the processing time for new incoming data extremely fast and uses very little memory.
 
 ---
 
-# Stage 2: Frontend Implementation
+## Stage 2: Frontend Implementation
 
-For the second stage, we focused on building a clean, modern, and highly responsive user interface to consume the backend API. We used **Next.js (React)** paired with **Material UI** to create a premium experience. 
+For the second phase, we focused on building the user interface. We chose Next.js and React, using Material UI for styling. The goal was to build a clean, functional interface that handles real-time updates efficiently.
 
-Here is how we approached the frontend features:
+Here is a breakdown of the frontend steps:
 
-## 1. Premium Dark Mode Interface
-We designed the app with a sleek Dark Mode by default. Instead of a flat, plain look, we added subtle "glassmorphism" effects to the navigation bar (meaning it blurs the content behind it as you scroll) and used color-coded badges to make it instantly clear what type of notification you're looking at (e.g., orange for placements, green for results).
+### 1. Moving to Next.js
+We initially started with a standard React setup but moved the project over to Next.js using the App Router. This gave us a better foundation for routing and performance. By separating the client and server components, we could keep the initial page load fast and handle data fetching more cleanly.
 
-## 2. Dedicated Priority Inbox
-We built a separate page specifically for the most important updates. On this page, users aren't just stuck with the top 10 notifications. We added:
-- A smooth **slider** that lets users dynamically choose exactly how many top notifications they want to see (from 5 up to 50).
-- A **dropdown filter** that lets users instantly narrow down the list to only show "Placement", "Result", or "Event" updates. 
+### 2. Custom Theming
+We set up a custom dark mode theme in Material UI instead of using the default components out of the box. We added features like blurred navigation bars and chose custom fonts. We also used specific colors and layouts so users can instantly tell the difference between a high-priority placement update and a standard event notification.
 
-## 3. Smart "New vs. Read" Tracking
-To avoid cluttering the screen and to help users keep track of what they haven't seen yet, we implemented a tracking system directly in the browser. 
-- When a new notification arrives, it has a bright blue border and a gently pulsing **"New"** badge to grab attention. 
-- Once a user clicks on it, the app remembers that it has been viewed. The "New" badge disappears, and the notification card gently dims itself. This naturally guides the user's eyes toward the unread items without removing the old ones completely. 
+### 3. Dashboard and Priority Inbox
+To keep the screen from getting cluttered, we split the application into two main views. The main dashboard shows everything as a general feed. 
 
-## 4. Smooth Animations and Layout
-Whenever notifications load, they fade in sequentially rather than appearing all at once, creating a polished feel. While data is being fetched from the server, we show structural "skeleton" loaders instead of a basic spinning circle, so the user knows exactly what kind of content is about to appear. The entire layout seamlessly adapts to mobile screens.
+The priority inbox is a separate page just for top-tier updates. On this page, we added a slider so users can choose exactly how many priority notifications they want to see, and a dropdown menu to filter them by category.
+
+### 4. Read Status Tracking
+We needed a way to track which notifications a user has already clicked. Instead of sending requests back to the server for read receipts, we used the browser's local storage. 
+
+When a user clicks a notification, its ID is saved locally. The frontend checks incoming data against this local list. Unread notifications get a bright border and a visual indicator. Once clicked, the indicator disappears and the card fades slightly, drawing the user's attention to the newer updates.
+
+### 5. Loading States and UI Polish
+To make the application feel more complete, we added skeleton loaders. These show the general shape of the notification cards while data is loading, which looks much better than a standard spinning circle. We also added slight hover effects on the cards so users get immediate visual feedback when interacting with them.
